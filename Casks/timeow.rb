@@ -7,8 +7,6 @@ cask "timeow" do
   desc "Menu bar app showing how long you've been actively using your computer"
   homepage "https://github.com/f-person/timeow-mac"
 
-  depends_on macos: ">= :high_sierra"
-
   app "Timeow.app"
 
   # The released app is not notarized, so Gatekeeper would refuse a quarantined copy.
