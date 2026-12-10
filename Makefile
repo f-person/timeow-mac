@@ -31,4 +31,24 @@ dist-mac-app: clean build build-mac-app copy-binary-to-mac
 
 dist-mac-dmg: dist-mac-app create-dmg
 
+SIGN_IDENTITY ?= Developer ID Application
+NOTARY_PROFILE ?= timeow-notary
+
+# The app runs unsandboxed: its launch-at-login agent is written to ~/Library/LaunchAgents.
+sign-mac-app:
+	codesign --force --options runtime --timestamp \
+	  --sign "$(SIGN_IDENTITY)" build/app/Timeow.app
+	codesign --verify --strict --verbose=2 build/app/Timeow.app
+
+notarize-mac-dmg:
+	codesign --force --timestamp --sign "$(SIGN_IDENTITY)" build/Timeow.dmg
+	xcrun notarytool submit build/Timeow.dmg \
+	  --keychain-profile "$(NOTARY_PROFILE)" --wait
+	xcrun stapler staple build/Timeow.dmg
+	spctl --assess --type open --context context:primary-signature \
+	  --verbose=2 build/Timeow.dmg
+	shasum -a 256 build/Timeow.dmg
+
+release-mac-dmg: dist-mac-app sign-mac-app create-dmg notarize-mac-dmg
+
 .PHONY: build
