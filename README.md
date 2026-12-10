@@ -18,6 +18,7 @@ sessions and breaks.
 ### Homebrew
 ```sh
 brew tap f-person/timeow-mac https://github.com/f-person/timeow-mac
+brew trust f-person/timeow-mac
 brew install --cask timeow
 ```
 
